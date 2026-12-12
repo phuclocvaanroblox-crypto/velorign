@@ -1,47 +1,68 @@
-# Velorign
+# Velorign 0.2.2
 
-Thư viện Python với lõi C biên dịch bằng GNU GCC: thu mic qua PulseAudio, lọc dải trầm 45–250 Hz, đảo cực và phát qua đầu ra Android. Hỗ trợ Termux ARMv7, ARM64 và x86_64. Không ghi mic ra tệp.
-
-**Đây là thử nghiệm, không phải ANC hoàn chỉnh.** Độ trễ và vị trí loa có thể làm tiếng ồn tăng. Giảm âm lượng, ưu tiên loa dây 3,5 mm và dừng bằng Ctrl+C nếu nghe hú. Không dùng để bảo vệ thính giác.
+Velorign thử nghiệm phát tín hiệu đảo cực từ mic trên Android/Termux. Python đọc PCM qua PulseAudio; lõi C lọc dải trầm (45–250 Hz mặc định), đảo cực và giới hạn biên độ. **Đây không phải ANC hoàn chỉnh hay thiết bị bảo vệ thính giác.** Hãy thử ở âm lượng thấp, ưu tiên dây 3,5 mm và dừng ngay nếu nghe hú.
 
 ## Cài đặt
 
-Cài Termux và Termux:API từ cùng nguồn F-Droid, cấp quyền Micrô cho Termux:API và giữ Termux ở tiền cảnh.
+Gói mã nguồn cần **GNU GCC** khi cài. Trên GNU/Linux, dùng GCC trong `PATH`. Trên Termux, cài Termux và Termux:API từ cùng nguồn F-Droid, cấp quyền mic cho Termux:API, rồi chạy:
 
 ```sh
-pkg install python proot-distro pulseaudio termux-api
+pkg update
+pkg install python pulseaudio proot-distro termux-api git
 proot-distro install debian
 proot-distro login debian -- /bin/sh -c 'apt update && apt install -y gcc'
-pip install -U velorign
 ```
 
-Chạy `pip install` trong Termux, không phải trong Debian. Kiến trúc Debian phải khớp với Termux: `arm` → `armhf`, `aarch64` → `arm64`, `x86_64` → `amd64`. GCC chỉ cần khi cài/biên dịch. Trên Linux, gói dùng `gcc` có trong PATH.
+Bỏ qua bước tạo Debian nếu đã có container `debian` cùng kiến trúc với Termux (`arm` → `armhf`, `aarch64` → `arm64`, `x86_64` → `amd64`). Chạy `pip` trong Termux, không phải trong Debian.
 
-## Sử dụng
+Cài từ [PyPI](https://pypi.org/project/velorign/0.2.2/):
 
-Cắm jack, xác nhận Android chọn loa có dây, rồi chạy:
+```sh
+pip install velorign==0.2.2
+```
+
+Hoặc cài từ GitHub:
+
+```sh
+pip install git+https://github.com/phuclocvaanroblox-crypto/velorign.git
+```
+
+## Năm tính năng mới
+
+| Lệnh | Tác dụng |
+| --- | --- |
+| `velorign --version` | In phiên bản đang cài. |
+| `velorign devices-json` | Xuất danh sách nguồn và đầu ra PulseAudio dưới dạng JSON. |
+| `velorign benchmark --blocks 1000` | Đo thời gian xử lý DSP mỗi khối, không phải độ trễ mic–loa. |
+| `velorign wav in.wav out.wav --preset hum` | Xử lý WAV PCM 16-bit mono ngoại tuyến. Dùng tệp đích mới trong `$HOME` của Termux. |
+| `velorign --live --preset fan` | Áp dụng `hum`, `fan` hoặc `bass` cho chế độ `--live` và `--ab`. Có thể ghi đè bằng `--low`, `--high`, `--gain`. |
+
+## Kiểm tra mic trên Termux
 
 ```sh
 pulseaudio --start
-# Chỉ nạp nếu chưa có module-sles-source.
+pactl list short modules
+# Chỉ chạy nếu chưa có module-sles-source:
 pactl load-module module-sles-source source_name=velorign_mic
 velorign --devices
-velorign --doctor --source velorign_mic
-velorign --meter --source velorign_mic --interval 0.5
-velorign --ab --source velorign_mic --seconds 8 --phase-seconds 2 --gain 0.05
+velorign --probe --source velorign_mic --seconds 3
+velorign --live --source velorign_mic --seconds 5 --preset fan
 ```
 
-Thay `velorign_mic` bằng tên nguồn thực từ `--devices`, không dùng `.monitor`. `--doctor` không phát loa; `--meter` báo RMS/peak (dBFS, không phải dB SPL); `--ab` luân phiên A im lặng, B phát đảo cực. `--probe` đo mic, `--live` phát đảo cực, và `--help` liệt kê đầy đủ tùy chọn. `--sink` chỉ chọn đầu ra PulseAudio; Android quyết định jack hay Bluetooth.
+Dùng tên mic thực từ `--devices` và không chọn nguồn `.monitor`. Android quyết định định tuyến vật lý; `--sink` chỉ chọn đầu ra PulseAudio. Nếu chỉ thấy `auto_null`, Android chưa mở được đầu ra thật. Nếu mic không hoạt động, kiểm tra quyền mic, giữ Termux ở tiền cảnh và xem lỗi nạp module: một số ROM không hỗ trợ nguồn OpenSL ES. So sánh khi dùng `--ab` không tự chứng minh hiệu quả khử ồn.
 
-```python
-from array import array
-from velorign import PhaseInverter
+## Danh sách tệp mã nguồn
 
-dsp = PhaseInverter(rate=48000, gain=0.05)
-samples = array('f', [0.0, 0.01, -0.01])
-dsp.process(samples)  # Xử lý tại chỗ; dùng lại dsp cho khối tiếp theo.
-```
+- [README.md](README.md)
+- [pyproject.toml](pyproject.toml)
+- [setup.py](setup.py)
+- [velorign/__init__.py](velorign/__init__.py)
+- [velorign/__main__.py](velorign/__main__.py)
+- [velorign/cli.py](velorign/cli.py)
+- [velorign/dsp.c](velorign/dsp.c)
+- [velorign/measurement.py](velorign/measurement.py)
+- [tests/test_cli.py](tests/test_cli.py)
+- [tests/test_dsp.py](tests/test_dsp.py)
+- [tests/test_measurement.py](tests/test_measurement.py)
 
-- [PyPI 0.2.1 và hướng dẫn đầy đủ](https://pypi.org/project/velorign/0.2.1/)
-- Cài từ mã nguồn: `pip install .`
-- Chạy test với bản đã cài, từ ngoài thư mục repo: `python -m unittest discover -s /đường/dẫn/velorign/tests -v`
+Kiểm thử: `python -m unittest discover -s tests -v`. Hướng dẫn đầy đủ và ví dụ Python có trong [mô tả trên PyPI](https://pypi.org/project/velorign/0.2.2/).
