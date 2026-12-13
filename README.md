@@ -1,14 +1,14 @@
-# Velorign 0.3.0
+# Velorign 0.3.1
 
 [![Lượt tải PyPI trong 30 ngày](https://img.shields.io/pypi/dm/velorign.svg)](https://pypistats.org/packages/velorign)
 
-Badge hiển thị lượt tải PyPI trong 30 ngày của **tất cả phiên bản**, không phải số người dùng duy nhất.
+Badge là lượt tải của tất cả phiên bản, không phải số người dùng duy nhất.
 
-Velorign thử nghiệm thu mic, đảo cực dải trầm và phát ra loa qua PulseAudio. **Đây không phải ANC hay thiết bị bảo vệ thính giác.** Để loa xa mic, giảm âm lượng và dừng ngay nếu nghe hú. Bluetooth gây thêm độ trễ.
+Velorign thử nghiệm tín hiệu mic đảo cực trên Android/Termux và xử lý WAV ngoại tuyến. **Không phải ANC thích nghi hay thiết bị bảo vệ thính giác.** Giảm âm lượng, để loa xa mic và dừng nếu nghe hú.
 
 ## Cài đặt
 
-Gói cần **GNU GCC** khi cài. Linux dùng GCC trong `PATH`. Trên Termux, cài Termux và Termux:API từ cùng nguồn F-Droid, cấp quyền Micrô và giữ Termux ở tiền cảnh.
+Cần GNU GCC khi cài. Linux dùng GCC trong `PATH`. Trên Termux, cài Termux và Termux:API từ cùng nguồn F-Droid, cấp quyền mic và giữ Termux tiền cảnh:
 
 ```sh
 pkg update
@@ -17,17 +17,32 @@ proot-distro install debian
 proot-distro login debian -- /bin/sh -c 'apt update && apt install -y gcc'
 ```
 
-Bỏ qua bước tạo Debian nếu đã có container `debian` cùng kiến trúc với Termux (`arm` → `armhf`, `aarch64` → `arm64`, `x86_64` → `amd64`). Chạy `pip` trong Termux, không phải trong Debian.
+Bỏ qua bước tạo container nếu đã có Debian cùng kiến trúc (`arm` → `armhf`, `aarch64` → `arm64`, `x86_64` → `amd64`). Chạy `pip` trong Termux, không phải Debian.
 
 ```sh
-# Chọn một trong hai:
-pip install velorign==0.3.0
+pip install velorign==0.3.1
+# Hoặc cài từ mã nguồn:
 pip install git+https://github.com/phuclocvaanroblox-crypto/velorign.git
 ```
 
-[Xem hướng dẫn Termux đầy đủ trên PyPI](https://pypi.org/project/velorign/0.3.0/).
+[Hướng dẫn Termux đầy đủ trên PyPI](https://pypi.org/project/velorign/0.3.1/).
 
-## Tính năng mới
+## 10 tính năng/khả năng trong 0.3.1
+
+1. `anc --check`: kiểm tra cấu hình mic/loa có dây mà không phát.
+2. `anc`: thử A/B đảo cực có dây theo số vòng và thời lượng đặt trước.
+3. `anc --low --high --buffer-ms`: chỉnh dải và buffer yêu cầu.
+4. `anc-compare`: so WAV bật/tắt theo RMS toàn dải và 40–250 Hz.
+5. `pulse-delay`: đo lệch hai kênh từ một bản ghi xung tham chiếu.
+6. `hum-scan`: dò 50/60 Hz trội trong âm nền.
+7. `denoise --hum --harmonics`: lọc ù điện và họa âm.
+8. `denoise --highpass`: lọc tiếng rung dải thấp.
+9. `denoise --gate-db --reduction-db`: hạ âm nền trong khoảng nghỉ.
+10. `wav-inspect`: báo RMS, mức đỉnh và mẫu chạm biên từng kênh.
+
+[Xem hướng dẫn đo ANC và lọc bản thu](ANC.md).
+
+## Các lệnh trước vẫn dùng được
 
 ```sh
 velorign doctor-json
@@ -38,32 +53,12 @@ velorign bluetooth --android-media --test-tone
 velorign bluetooth --android-media --seconds 5
 ```
 
-- `doctor-json` kiểm tra lõi DSP, PulseAudio, nguồn và đầu ra; có thể chỉ định `--source` và `--sink`. Không thu mic hay phát.
-- `wav` xử lý PCM16 mono hoặc stereo (8–96 kHz) tách từng kênh. `--stats` báo RMS, peak và thời lượng dạng JSON. Dùng tệp đích mới trong `$HOME` của Termux.
-- `bluetooth --save` lưu nguồn, đầu ra, preset, gain và thời lượng. Cấu hình ở `~/.config/velorign/bluetooth.json` hoặc trong `$XDG_CONFIG_HOME`. Không lưu xác nhận Android. `--check` kiểm tra đầu ra cấu hình; `--test-tone` phát âm thử nhỏ 0,5 giây, không mở mic.
+Ghép đôi và chọn loa trong **Đầu ra đa phương tiện** trước khi dùng `--android-media`. Khi loa ngắt, Android có thể đổi tuyến; dừng bằng Ctrl+C. Bluetooth không dùng để đo ANC. Nếu chưa có nguồn mic trong Termux, chạy `pulseaudio --start`, xem `pactl list short modules` rồi chỉ nạp `pactl load-module module-sles-source source_name=velorign_mic` khi chưa có module. Dùng tên mic thật từ `velorign --devices`, không dùng `.monitor`.
 
-Trên Android, ghép đôi loa và chọn loa trong **Đầu ra đa phương tiện** trước khi dùng `--android-media`. Android có thể đổi tuyến khi loa ngắt; dừng bằng `Ctrl+C`. Nếu PulseAudio có đúng một đầu ra BlueZ, chương trình tự chọn. Nếu có nhiều, dùng `--sink`.
+## Mã nguồn và kiểm thử
 
-```sh
-pulseaudio --start
-pactl list short modules
-# Chỉ nạp nếu chưa có module-sles-source:
-pactl load-module module-sles-source source_name=velorign_mic
-velorign --devices
-```
+- [pyproject.toml](pyproject.toml), [setup.py](setup.py)
+- [audio_lab.py](velorign/audio_lab.py), [commands.py](velorign/commands.py), [cli.py](velorign/cli.py), [__main__.py](velorign/__main__.py), [__init__.py](velorign/__init__.py), [dsp.c](velorign/dsp.c), [measurement.py](velorign/measurement.py)
+- [tests](tests/) — `python -m unittest discover -s tests -v` sau khi cài (chạy từ ngoài cây mã nguồn nếu chưa build lõi C tại chỗ).
 
-Dùng tên mic thật từ `--devices`, không dùng `.monitor`. `auto_null` không phải đầu ra thật. Một số Android/ROM không hỗ trợ nguồn OpenSL ES.
-
-## Gợi ý quảng bá
-
-- Quay clip ngắn cho thấy `--check`, `--test-tone` và tên thiết bị thực tế. Không quảng bá như ANC.
-- Chia sẻ hướng dẫn cài và link PyPI tại cộng đồng Termux/audio DIY cho phép; mời người thử báo model và phiên bản Android qua Issues.
-- Theo dõi lượt tải 30 ngày cùng phản hồi thật, không tạo lượt tải giả.
-
-## Tệp mã nguồn
-
-- [README.md](README.md) · [pyproject.toml](pyproject.toml) · [setup.py](setup.py)
-- [__init__.py](velorign/__init__.py) · [__main__.py](velorign/__main__.py) · [cli.py](velorign/cli.py) · [commands.py](velorign/commands.py) · [dsp.c](velorign/dsp.c) · [measurement.py](velorign/measurement.py)
-- [test_cli.py](tests/test_cli.py) · [test_commands.py](tests/test_commands.py) · [test_dsp.py](tests/test_dsp.py) · [test_measurement.py](tests/test_measurement.py)
-
-Kiểm thử sau khi cài: `python -m unittest discover -s tests -v`.
+Muốn chia sẻ: quay clip trên thiết bị thật và chia sẻ hướng dẫn ở cộng đồng Termux/audio DIY cho phép. Mời người thử báo thiết bị, Android và kết quả qua Issues; không quảng bá như ANC đã được chứng minh.
