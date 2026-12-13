@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "velorign"
-version = "0.3.0"
+version = "0.3.1"
 description = "GCC-powered experimental microphone polarity inversion for Android Termux"
 readme = "README.md"
 requires-python = ">=3.9"
 keywords = ["audio", "termux", "android", "dsp"]
 
 [project.scripts]
-velorign = "velorign.commands:main"
+velorign = "velorign.audio_lab:main"
 
 [tool.setuptools]
 packages = ["velorign"]
