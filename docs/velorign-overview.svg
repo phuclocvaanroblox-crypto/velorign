@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="290" viewBox="0 0 960 290" role="img" aria-labelledby="title desc">
+  <title id="title">Hai cách dùng Velorign</title>
+  <desc id="desc">Mic qua xử lý đảo cực ra loa có dây. WAV gốc qua bộ lọc tạo WAV mới.</desc>
+  <rect width="960" height="290" rx="22" fill="#101d2b"/>
+  <path d="M480 32v226" stroke="#314457"/>
+  <g fill="#f2f7fc" font-family="'DejaVu Sans', sans-serif" text-anchor="middle">
+    <text x="240" y="61" font-size="24" font-weight="bold">Thử nghiệm có dây</text>
+    <text x="720" y="61" font-size="24" font-weight="bold">Giảm ồn bản thu</text>
+    <g fill="#1b2e41"><rect x="40" y="94" width="116" height="112" rx="12"/><rect x="182" y="94" width="116" height="112" rx="12"/><rect x="324" y="94" width="116" height="112" rx="12"/><rect x="520" y="94" width="116" height="112" rx="12"/><rect x="662" y="94" width="116" height="112" rx="12"/><rect x="804" y="94" width="116" height="112" rx="12"/></g>
+    <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#65e4cd">
+        <rect x="91" y="119" width="14" height="26" rx="7"/><path d="M85 139a13 13 0 0 0 26 0m-13 13v8m-7 0h14M222 139h4l5-10 8 20 8-20 6 10h5M364 134h8l12-10v30l-12-10h-8zM390 131q9 8 0 16M161 139h16m-4-4 4 4-4 4M303 139h16m-4-4 4 4-4 4"/>
+      </g>
+      <g stroke="#a7b8ff">
+        <path d="M564 120h19l9 9v30h-28zM583 120v9h9M569 140h18m-18 8h18M702 124h36l-14 17v12l-8 4v-16zM848 120h19l9 9v30h-28zM867 120v9h9M853 144l5 5 12-13M641 139h16m-4-4 4 4-4 4M783 139h16m-4-4 4 4-4 4"/>
+      </g>
+    </g>
+    <g font-size="15"><text x="98" y="186">Mic</text><text x="240" y="186">Đảo cực</text><text x="382" y="186">Loa</text><text x="578" y="186">WAV gốc</text><text x="720" y="186">Bộ lọc</text><text x="862" y="186">WAV mới</text></g>
+    <g font-size="15" fill="#b5c5d6"><text x="240" y="246">So sánh A/B bằng mic đo độc lập</text><text x="720" y="246">Xử lý ngoại tuyến, giữ nguyên tệp gốc</text></g>
+  </g>
+</svg>
